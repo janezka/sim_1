@@ -34,6 +34,23 @@ class TestTrajectory(unittest.TestCase):
             t.append(p)
         self.assertEqual(t.points, [p1, p2, p3])
 
+    def test_given_id_is_kept(self):
+        self.assertEqual(Trajectory(id=42).id, 42)
+        self.assertEqual(Trajectory(id="earth").id, "earth")
+
+    def test_automatic_ids_are_unique(self):
+        ids = [Trajectory().id for _ in range(5)]
+        self.assertEqual(len(set(ids)), 5)
+
+    def test_automatic_ids_increase(self):
+        a, b = Trajectory(), Trajectory()
+        self.assertEqual(b.id, a.id + 1)
+
+    def test_repr(self):
+        t = Trajectory(id=7)
+        t.append(Point(Vector(0, 0), 0))
+        self.assertEqual(repr(t), "Trajectory(id=7, points=1)")
+
     def test_trajectories_do_not_share_points(self):
         a, b = Trajectory(), Trajectory()
         a.append(Point(Vector(0, 0), 0))
