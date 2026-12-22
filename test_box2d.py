@@ -1,4 +1,5 @@
 import math
+import tempfile
 import unittest
 
 from box2d import G, STANDARD_GRAVITY, Body, Box2d
@@ -54,6 +55,79 @@ class TestBox2dCollection(unittest.TestCase):
     def test_center_of_mass_of_empty_box_raises(self):
         with self.assertRaises(ValueError):
             Box2d().center_of_mass()
+
+
+class TestTrajectoryRecording(unittest.TestCase):
+    def setUp(self):
+        self.box = Box2d(G=0)
+        self.p = self.box.add(Body(Vector(0, 0), velocity=Vector(1, 0)))
+        self.q = self.box.add(Body(Vector(5, 5), velocity=Vector(0, -1)))
+
+    def times(self, body):
+        return [pt.time for pt in body.trajectory.points]
+
+    def positions(self, body):
+        return [Vector(pt.x, pt.y) for pt in body.trajectory.points]
+
+    def test_new_body_has_empty_trajectory(self):
+        self.assertEqual(Body(Vector(0, 0)).trajectory.points, [])
+
+    def test_add_records_start_point(self):
+        self.assertEqual(self.times(self.p), [0])
+        self.assertEqual(self.positions(self.p), [Vector(0, 0)])
+
+    def test_bodies_given_to_constructor_are_recorded(self):
+        body = Body(Vector(1, 2))
+        Box2d([body])
+        self.assertEqual(self.positions(body), [Vector(1, 2)])
+
+    def test_every_step_records_every_body(self):
+        for _ in range(3):
+            self.box.step(0.5)
+        self.assertEqual(self.times(self.p), [0, 0.5, 1.0, 1.5])
+        self.assertEqual(self.times(self.q), [0, 0.5, 1.0, 1.5])
+        self.assertEqual(self.positions(self.p),
+                         [Vector(0, 0), Vector(0.5, 0), Vector(1, 0), Vector(1.5, 0)])
+        self.assertEqual(self.positions(self.q),
+                         [Vector(5, 5), Vector(5, 4.5), Vector(5, 4), Vector(5, 3.5)])
+
+    def test_body_added_later_starts_at_current_time(self):
+        self.box.step()
+        late = self.box.add(Body(Vector(9, 9)))
+        self.box.step()
+        self.assertEqual(self.times(late), [1, 2])
+
+    def test_recorded_positions_are_copies(self):
+        self.p.position.x = 100          # change the live position in place
+        self.assertEqual(self.positions(self.p), [Vector(0, 0)])
+
+    def test_each_body_has_its_own_trajectory(self):
+        self.assertNotEqual(self.p.trajectory.id, self.q.trajectory.id)
+
+    def test_removed_body_stops_recording(self):
+        self.box.remove(self.q)
+        self.box.step()
+        self.assertEqual(len(self.q.trajectory.points), 1)
+        self.assertEqual(len(self.p.trajectory.points), 2)
+
+    def test_save_trajectories_writes_one_file_per_body(self):
+        self.box.step()
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = self.box.save_trajectories(tmp)
+            self.assertEqual(
+                [p.name for p in paths],
+                [f"trajectory_{self.p.trajectory.id}.txt",
+                 f"trajectory_{self.q.trajectory.id}.txt"])
+            pid = self.p.trajectory.id
+            self.assertEqual(paths[0].read_text(encoding="utf-8").splitlines(),
+                             [f"0 0 _ 0.0 {pid} 0",
+                              f"1.0 0.0 _ 1.0 {pid} 0"])
+
+    def test_record_false_records_nothing(self):
+        box = Box2d(G=0, record=False)
+        body = box.add(Body(Vector(0, 0), velocity=Vector(1, 0)))
+        box.step()
+        self.assertEqual(body.trajectory.points, [])
 
 
 class TestBox2dWithoutGravity(unittest.TestCase):
