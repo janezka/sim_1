@@ -156,7 +156,7 @@ def main(argv=None):
     parser.add_argument("folder", nargs="?", default=DATASET_FOLDER,
                         help=f"folder with trajectory files (default {DATASET_FOLDER})")
     parser.add_argument("--width", type=int, default=1800, help="window width, px")
-    parser.add_argument("--height", type=int, default=1000, help="window height, px")
+    parser.add_argument("--height", type=int, default=1200, help="window height, px")
     parser.add_argument("--scale", type=float, default=None,
                         help="magnify factor in px per m (default: fit to window)")
     parser.add_argument("--frames", type=int, default=500,
