@@ -33,17 +33,27 @@ class Box2d:
                very close do not get an almost infinite kick.  Default 0.
 
     record     if True (default), each body's position is appended to its
-               trajectory when it is added and after every step.
+               trajectory when it is added and after every record_every-th
+               step.
+    record_every
+               record after every Nth step only (default 1: every step).
+               Long runs use much less memory with e.g. 1000.
     """
 
     def __init__(self, bodies=None, G=G, field=None, softening=0.0,
-                 record=True):
+                 record=True, record_every=1):
+        if (not isinstance(record_every, int) or isinstance(record_every, bool)
+                or record_every < 1):
+            raise ValueError(f"record_every must be a whole number >= 1, "
+                             f"got {record_every!r}")
         self.bodies = []
         self.time = 0.0
+        self.step_count = 0          # steps taken so far
         self.G = G
         self.field = field if field is not None else Vector(0, 0)
         self.softening = softening
         self.record = record
+        self.record_every = record_every
         for body in bodies or []:
             self.add(body)
 
@@ -123,7 +133,9 @@ class Box2d:
         """
         acc = self.accelerations()
         self.time += dt
-        t, record = self.time, self.record
+        self.step_count += 1
+        t = self.time
+        record = self.record and self.step_count % self.record_every == 0
         for body, a in zip(self.bodies, acc):
             v, p = body.velocity, body.position
             vx = v.x + a.x * dt

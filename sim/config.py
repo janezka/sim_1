@@ -9,6 +9,7 @@ Example (all sections and keys except [[bodies]] position are optional):
 
     [output]
     record = true                    # record trajectories
+    record_every = 1000              # ... after every 1000th step only
     folder = "Trajectories_dataset"  # where to save them
 
     [[bodies]]
@@ -52,12 +53,14 @@ class Config:
     steps: int = 1000
     dt: float = 1.0
     record: bool = True
+    record_every: int = 1
     folder: str = DATASET_FOLDER
 
     def make_box(self):
         """A new Box2d holding fresh Bodies built from this configuration."""
         return Box2d([b.make_body() for b in self.bodies],
-                     G=self.G, record=self.record)
+                     G=self.G, record=self.record,
+                     record_every=self.record_every)
 
 
 # ------------------------------------------------------------- loading ----
@@ -80,17 +83,13 @@ def parse_config(data, source="config"):
     sim = _table(data, "simulation", source)
     out = _table(data, "output", source)
     _only_keys(sim, {"G", "steps", "dt"}, f"{source} [simulation]")
-    _only_keys(out, {"record", "folder"}, f"{source} [output]")
+    _only_keys(out, {"record", "record_every", "folder"}, f"{source} [output]")
 
     config = Config(bodies=_bodies(data, source))
     if "G" in sim:
         config.G = _number(sim["G"], f"{source} [simulation] G", min_value=0)
     if "steps" in sim:
-        steps = sim["steps"]
-        if not isinstance(steps, int) or isinstance(steps, bool) or steps < 0:
-            raise ConfigError(f"{source} [simulation] steps: "
-                              f"must be a whole number >= 0, got {steps!r}")
-        config.steps = steps
+        config.steps = _whole(sim["steps"], f"{source} [simulation] steps", 0)
     if "dt" in sim:
         config.dt = _number(sim["dt"], f"{source} [simulation] dt", positive=True)
     if "record" in out:
@@ -98,6 +97,9 @@ def parse_config(data, source="config"):
             raise ConfigError(f"{source} [output] record: "
                               f"must be true or false, got {out['record']!r}")
         config.record = out["record"]
+    if "record_every" in out:
+        config.record_every = _whole(out["record_every"],
+                                     f"{source} [output] record_every", 1)
     if "folder" in out:
         if not isinstance(out["folder"], str) or not out["folder"]:
             raise ConfigError(f"{source} [output] folder: "
@@ -149,6 +151,13 @@ def _number(value, where, positive=False, min_value=None):
     if min_value is not None and value < min_value:
         raise ConfigError(f"{where}: must be >= {min_value}, got {value!r}")
     return float(value)
+
+
+def _whole(value, where, min_value):
+    if isinstance(value, bool) or not isinstance(value, int) or value < min_value:
+        raise ConfigError(f"{where}: must be a whole number >= {min_value}, "
+                          f"got {value!r}")
+    return value
 
 
 def _vector(value, where):

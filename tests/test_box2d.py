@@ -104,6 +104,32 @@ class TestTrajectoryRecording(unittest.TestCase):
         box.step()
         self.assertEqual(body.trajectory.points, [])
 
+    def test_record_every_nth_step(self):
+        box = Box2d(G=0, record_every=3)
+        body = box.add(Body(Vector(0, 0), velocity=Vector(1, 0)))
+        for _ in range(10):
+            box.step()
+        self.assertEqual(self.times(body), [0, 3, 6, 9])
+        self.assertEqual(self.positions(body),
+                         [Vector(0, 0), Vector(3, 0), Vector(6, 0), Vector(9, 0)])
+        self.assertEqual(box.step_count, 10)
+
+    def test_record_every_counts_steps_not_time(self):
+        box = Box2d(G=0, record_every=2)
+        body = box.add(Body(Vector(0, 0)))
+        for _ in range(4):
+            box.step(0.5)
+        self.assertEqual(self.times(body), [0, 1.0, 2.0])
+
+    def test_record_every_default_is_every_step(self):
+        box = Box2d(G=0)
+        self.assertEqual(box.record_every, 1)
+
+    def test_record_every_must_be_positive_whole_number(self):
+        for bad in (0, -1, 2.5, True, "3"):
+            with self.assertRaises(ValueError):
+                Box2d(record_every=bad)
+
 
 class TestBox2dWithoutGravity(unittest.TestCase):
     """With G=0 and no field, bodies move in straight lines."""
