@@ -1,6 +1,5 @@
 
-from vectors import Vector
-from box2d import Body,Box2d,G
+from sim import Body, Box2d, G, Vector
 
 
 if __name__ == "__main__":
