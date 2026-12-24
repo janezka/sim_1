@@ -22,12 +22,13 @@ if __name__ == "__main__":
 
     s = cfg.make_box()
 
-    print( s , *s.bodies )
+    print(s)
+    print(s.describe())
 
-    for _ in range(cfg.steps):
-        s.step(cfg.dt)
+    s.run(cfg.steps, cfg.dt)
 
-    print( s, s.total_momentum() , *s.bodies )
+    print(s, "total momentum:", s.total_momentum(), "kg*m/s")
+    print(s.describe())
 
     if cfg.record:
         for path in s.save_trajectories(cfg.folder):

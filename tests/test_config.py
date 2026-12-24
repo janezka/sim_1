@@ -71,16 +71,15 @@ class TestLoadValid(ConfigTestCase):
         self.assertIsInstance(box, Box2d)
         self.assertEqual((box.G, box.record, box.record_every, len(box)),
                          (1.5, False, 50, 2))
-        b = box.bodies[0]
-        self.assertEqual((b.position, b.mass, b.velocity),
-                         (Vector(3, 4), 10, Vector(-1, 0.5)))
+        self.assertEqual(box.pos.tolist(), [[3, 4], [-3, -4]])
+        self.assertEqual(box.mass.tolist(), [10, 1])
+        self.assertEqual(box.vel.tolist(), [[-1, 0.5], [0, 0]])
 
-    def test_make_box_gives_fresh_bodies(self):
+    def test_make_box_gives_fresh_state(self):
         cfg = self.load(FULL)
         first, second = cfg.make_box(), cfg.make_box()
         first.step()
-        self.assertIsNot(first.bodies[0], second.bodies[0])
-        self.assertEqual(second.bodies[0].position, Vector(3, 4))
+        self.assertEqual(second.pos[0].tolist(), [3, 4])
         self.assertEqual(cfg.bodies[0].position, Vector(3, 4))
 
     def test_project_config_file_loads(self):

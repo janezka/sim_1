@@ -23,7 +23,6 @@ Unknown sections or keys are reported as errors, so typos do not go unnoticed.
 import tomllib
 from dataclasses import dataclass, field
 
-from .body import Body
 from .box2d import Box2d
 from .constants import G as REAL_G
 from .trajectory import DATASET_FOLDER
@@ -42,9 +41,6 @@ class BodyConfig:
     mass: float = 1.0
     velocity: Vector = field(default_factory=lambda: Vector(0, 0))
 
-    def make_body(self):
-        return Body(Vector(*self.position), self.mass, Vector(*self.velocity))
-
 
 @dataclass
 class Config:
@@ -57,8 +53,10 @@ class Config:
     folder: str = DATASET_FOLDER
 
     def make_box(self):
-        """A new Box2d holding fresh Bodies built from this configuration."""
-        return Box2d([b.make_body() for b in self.bodies],
+        """A new Box2d holding the bodies of this configuration."""
+        return Box2d(positions=[tuple(b.position) for b in self.bodies],
+                     masses=[b.mass for b in self.bodies],
+                     velocities=[tuple(b.velocity) for b in self.bodies],
                      G=self.G, record=self.record,
                      record_every=self.record_every)
 
