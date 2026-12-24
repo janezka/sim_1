@@ -2,13 +2,14 @@
 # Units are SI: m, kg, s.  Read by main.py (python main.py [config]).
 
 [simulation]
-G = 6.674e-7          # gravitational constant, m³/(kg·s²) (real G = 6.674e-11)
-steps = 10_000_000         # number of steps
+name = "sim_config_3.toml"
+G = 1e-7          # gravitational constant, m³/(kg·s²) (real G = 6.674e-11)
+steps = 100_000_000         # number of steps
 dt = 1.0              # step length, s
 
 [output]
 record = true                            # record trajectories while simulating
-record_every = 100        # record after every Nth step only (1 = every step)
+record_every = 1000        # record after every Nth step only (1 = every step)
 folder = "Trajectories_dataset_2"  # folder for the saved trajectory files
 
 [[bodies]]

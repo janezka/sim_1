@@ -65,6 +65,12 @@ class TestLoadValid(ConfigTestCase):
         b = cfg.bodies[0]
         self.assertEqual((b.mass, b.velocity), (1.0, Vector(0, 0)))
 
+    def test_simulation_name_is_accepted_and_ignored(self):
+        cfg = self.load('[simulation]\nname = "run 1"\nsteps = 5\n'
+                        '[[bodies]]\nposition = [0, 0]\n')
+        self.assertEqual(cfg.steps, 5)
+        self.assertFalse(hasattr(cfg, "name"))
+
     def test_make_box(self):
         cfg = self.load(FULL)
         box = cfg.make_box()
@@ -87,6 +93,63 @@ class TestLoadValid(ConfigTestCase):
         cfg = load_config(ROOT / "sim_config.toml")
         self.assertGreaterEqual(len(cfg.bodies), 1)
         self.assertEqual(len(cfg.make_box()), len(cfg.bodies))
+
+
+class TestOrbitalSpeed(ConfigTestCase):
+    """vo: start speed along the tangent around the centre of mass."""
+
+    TWO = """
+[[bodies]]
+position = [-1, 0]
+mass = 3
+vo = {a}
+
+[[bodies]]
+position = [3, 0]
+mass = 1
+{b}
+"""                                      # centre of mass at (0, 0)
+
+    def test_tangent_is_counter_clockwise_with_magnitude_vo(self):
+        cfg = self.load(self.TWO.format(a=2, b="vo = 0.5"))
+        self.assertEqual(cfg.bodies[0].velocity, Vector(0, -2))   # left of centre
+        self.assertEqual(cfg.bodies[1].velocity, Vector(0, 0.5))  # right of centre
+        self.assertEqual(cfg.bodies[0].vo, 2)
+
+    def test_negative_vo_is_clockwise(self):
+        cfg = self.load(self.TWO.format(a=-2, b=""))
+        self.assertEqual(cfg.bodies[0].velocity, Vector(0, 2))
+
+    def test_tangent_is_relative_to_center_of_mass_not_origin(self):
+        cfg = self.load("[[bodies]]\nposition = [10, 10]\nvo = 1\n"
+                        "[[bodies]]\nposition = [10, 12]\n")
+        self.assertEqual(cfg.bodies[0].velocity, Vector(1, 0))     # centre (10, 11)
+
+    def test_diagonal_tangent_has_magnitude_vo(self):
+        cfg = self.load("[[bodies]]\nposition = [1, 1]\nvo = 3\n"
+                        "[[bodies]]\nposition = [-1, -1]\n")
+        v = cfg.bodies[0].velocity
+        self.assertAlmostEqual(abs(v), 3)
+        self.assertAlmostEqual(v * Vector(1, 1), 0)                # perpendicular
+
+    def test_velocity_wins_over_vo(self):
+        cfg = self.load(self.TWO.format(a=2, b="vo = 1\nvelocity = [7, 8]"))
+        self.assertEqual(cfg.bodies[1].velocity, Vector(7, 8))
+        self.assertEqual(cfg.bodies[0].velocity, Vector(0, -2))
+
+    def test_body_at_center_of_mass_stays_at_rest(self):
+        cfg = self.load("[[bodies]]\nposition = [0, 0]\nvo = 5\n"
+                        "[[bodies]]\nposition = [1, 0]\n"
+                        "[[bodies]]\nposition = [-1, 0]\n")
+        self.assertEqual(cfg.bodies[0].velocity, Vector(0, 0))
+
+    def test_make_box_uses_orbital_velocity(self):
+        box = self.load(self.TWO.format(a=2, b="vo = 0.5")).make_box()
+        self.assertEqual(box.vel.tolist(), [[0, -2], [0, 0.5]])
+
+    def test_vo_must_be_a_number(self):
+        self.assertConfigError("[[bodies]]\nposition = [0, 0]\nvo = 'fast'\n",
+                               "vo", "number")
 
 
 class TestLoadErrors(ConfigTestCase):
