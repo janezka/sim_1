@@ -1,43 +1,34 @@
+"""Run the simulation described in a configuration file.
 
-import math
+Usage:
+    python main.py [config]        (default: sim_config.toml)
+"""
 
-from sim import Body, Box2d, G, Vector
+import argparse
+
+from sim import DEFAULT_CONFIG, ConfigError, load_config
 
 
 if __name__ == "__main__":
-    default_g = G*1e4
-    # default_m = 1/default_g
-    default_m = 10
-    default_d = 1
-    tangent_factor = 0.9                                          # fraction of circular speed
+    parser = argparse.ArgumentParser(description="Run the 2D gravity simulation.")
+    parser.add_argument("config", nargs="?", default=DEFAULT_CONFIG,
+                        help=f"TOML configuration file (default {DEFAULT_CONFIG})")
+    args = parser.parse_args()
 
-    steps = int(9.9e4)
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        parser.error(str(e))
 
-    p1 = Vector(3*default_d, 4*default_d)
-    p2 = Vector(-3*default_d, -4*default_d)
+    s = cfg.make_box()
 
-    # Small initial tangent velocity: perpendicular to the line joining the
-    # bodies, opposite for each body, so total momentum stays zero.
-    r = p1 - p2
-    tangent = Vector(-r.y, r.x).normalize()
-    v_circular = math.sqrt(default_g * default_m / (2 * abs(r)))  # circular orbit, 2 equal masses
-    v1 = tangent * (tangent_factor * v_circular)
-    v2 = -v1
+    print( s , *s.bodies )
 
-    b1=Body(p1, default_m, v1)
+    for _ in range(cfg.steps):
+        s.step(cfg.dt)
 
-    b2=Body(p2, default_m, v2)
+    print( s, s.total_momentum() , *s.bodies )
 
-    s = Box2d([b1,b2], G=default_g, record=True)
-
-    print( s , b1, b2 )
-
-    for _ in range(steps):
-        s.step()
-
-    print( s, s.total_momentum() , b1, b2 )
-
-    for path in s.save_trajectories():
-        print("saved", path)
-
-
+    if cfg.record:
+        for path in s.save_trajectories(cfg.folder):
+            print("saved", path)
