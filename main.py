@@ -27,7 +27,7 @@ if __name__ == "__main__":
 
     s.run(cfg.steps, cfg.dt)
 
-    print(s, "total momentum:", s.total_momentum(), "kg*m/s")
+    print(s, "total momentum:", s.total_momentum())
     print(s.describe())
 
     if cfg.record:

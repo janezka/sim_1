@@ -2,29 +2,29 @@
 # Units are SI: m, kg, s.  Read by main.py (python main.py [config]).
 
 [simulation]
-G = 6.674e-7          # gravitational constant, m³/(kg·s²) (real G = 6.674e-11)
-steps = 49_990_000         # number of steps
-dt = 0.5  # 1.0              # step length, s
+G = 6.9e-6          # gravitational constant, m³/(kg·s²) (real G = 6.674e-11)
+steps = 990_000         # number of steps
+dt = 1.0              # step length, s
 
 [output]
 record = true                    # record trajectories while simulating
-record_every = 100               # record after every Nth step only (1 = every step)
-folder = "Trajectories_dataset"  # folder for the saved trajectory files
+record_every = 1               # record after every Nth step only (1 = every step)
+folder = "Trajectories_dataset_4"  # folder for the saved trajectory files
 
 # Two equal masses 10 m apart, each moving perpendicular to the line
 # joining them at 0.9 × circular-orbit speed (total momentum zero).
 
 [[bodies]]
-position = [3.0, 4.0]                                   # m
-mass = 20.0                                             # kg
-velocity = [1.0e-10, -1.0e-10]  # m/s
+position = [0.0, 0.0]                                   # m
+mass = 100.0                                             # kg
+velocity = [0.0, 0.0]  # m/s
 
 [[bodies]]
 position = [-300.0, -400.0]
-mass = 0.50
-velocity = [0.00009, -0.00009]
+mass = 1.0
+velocity = [0.0, 0.0]
 
 [[bodies]]
-position = [300.0, 400.0]
-mass = 100.0
+position = [400.0, 300.0]
+mass = 1.0
 velocity = [0.0, 0.0]

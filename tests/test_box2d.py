@@ -52,8 +52,8 @@ class TestBox2dConstruction(unittest.TestCase):
     def test_describe(self):
         box = Box2d([(1, 2)], masses=[3], velocities=[(4, 5)])
         self.assertEqual(box.describe(),
-                         "body 1: position=(1.0, 2.0) m, "
-                         "velocity=(4.0, 5.0) m/s, mass=3.0 kg")
+                         "body 1: position=(1.0, 2.0), "
+                         "velocity=(4.0, 5.0), mass=3.0")
 
 
 class TestTrajectoryRecording(unittest.TestCase):

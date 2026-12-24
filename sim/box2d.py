@@ -106,8 +106,8 @@ class Box2d:
     def describe(self):
         """One line per body: number, position, velocity and mass."""
         return "\n".join(
-            f"body {i + 1}: position=({x}, {y}) m, velocity=({vx}, {vy}) m/s, "
-            f"mass={m} kg"
+            f"body {i + 1}: position=({x}, {y}), velocity=({vx}, {vy}), "
+            f"mass={m}"
             for i, ((x, y), (vx, vy), m) in enumerate(
                 zip(self.pos.tolist(), self.vel.tolist(), self.mass.tolist())))
 
