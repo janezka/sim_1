@@ -1,6 +1,7 @@
 # ===== Project =====
 # Generated trajectory files (see trajectory.DATASET_FOLDER)
 Trajectories_dataset*/
+*dataset*/
 
 # ===== Python =====
 # Byte-compiled / optimized files

@@ -7,6 +7,7 @@ Usage:
 import argparse
 
 from sim import DEFAULT_CONFIG, ConfigError, load_config
+from sim.tasklog import log_end, log_start
 
 
 if __name__ == "__main__":
@@ -19,6 +20,8 @@ if __name__ == "__main__":
         cfg = load_config(args.config)
     except ConfigError as e:
         parser.error(str(e))
+
+    log_start(args.config, cfg.folder if cfg.record else "none")
 
     s = cfg.make_box()
 
@@ -33,3 +36,5 @@ if __name__ == "__main__":
     if cfg.record:
         for path in s.save_trajectories(cfg.folder):
             print("saved", path)
+
+    log_end(args.config)

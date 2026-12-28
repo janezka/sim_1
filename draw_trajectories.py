@@ -21,7 +21,7 @@ import math
 import turtle
 from pathlib import Path
 
-DATASET_FOLDER = "Trajectories_dataset"
+DATASET_FOLDER = "3d_dataset_4"
 
 
 # ---------------------------------------------------------------- data ----

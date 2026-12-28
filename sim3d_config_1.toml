@@ -1,0 +1,23 @@
+# 3D simulation configuration: initial state and conditions.
+# Units are SI: m, kg, s.  Read by main3d.py (python main3d.py [config]).
+
+[simulation]
+name = "sim3d_config_1.toml"
+G = 6.674e-11                   # gravitational constant, m³/(kg·s²)
+steps = 4_999               # number of steps
+dt = 1.0                        # step length, s
+
+[output]
+record = true                        # record trajectories while simulating
+record_every = 400                   # record after every Nth step only
+folder = "Trajectories_dataset_3d"   # folder for the saved trajectory files
+
+[[bodies]]
+position = [0.0, 0.0, 0.0]      # m
+mass = 2e6                      # kg
+velocity = [0.0, -9e-8, 0.0]    # m/s
+
+[[bodies]]
+position = [20.0, 0.0, 0.0]
+mass = 3e2
+velocity = [0.0, 0.002, 0.0]

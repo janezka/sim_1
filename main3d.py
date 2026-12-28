@@ -1,32 +1,41 @@
-"""Run the simulation described in a configuration file.
+"""Run the 3D simulation described in a configuration file.
 
 Usage:
-    python main.py [config]        (default: sim_config.toml)
+    python main3d.py [config]        (default: sim3d_config.toml)
 """
 
 import argparse
 
-from sim3d import Box3d
+from sim.config import ConfigError
+from sim.tasklog import log_end, log_start
+from sim3d.config import DEFAULT_CONFIG, load_config
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the 3D gravity simulation.")
+    parser.add_argument("config", nargs="?", default=DEFAULT_CONFIG,
+                        help=f"TOML configuration file (default {DEFAULT_CONFIG})")
+    args = parser.parse_args()
 
-    s = Box3d(positions=[[0, 0, 0],[20, 0, 0]],
-                     masses=[2e6, 3e2],
-                     velocities=[[0, -9e-8, 0],[0, 0.002, 0]],record=True,record_every=400)
+    try:
+        cfg = load_config(args.config)
+    except ConfigError as e:
+        parser.error(str(e))
 
+    log_start(args.config, cfg.folder if cfg.record else "none")
+
+    s = cfg.make_box()
 
     print(s)
-    print(s, s.describe())
+    print(s.describe())
 
-    s.run(4_999_999, 1)
+    s.run(cfg.steps, cfg.dt)
 
     print(s, "total momentum:", s.total_momentum())
-    print(s, s.describe())
+    print(s.describe())
 
-    for path in s.save_trajectories("Trajectories_dataset_3d"):
-        print("saved", path)
+    if cfg.record:
+        for path in s.save_trajectories(cfg.folder):
+            print("saved", path)
 
-    # if cfg.record:
-    #     for path in s.save_trajectories(cfg.folder):
-    #         print("saved", path)
+    log_end(args.config)
