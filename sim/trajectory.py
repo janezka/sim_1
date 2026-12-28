@@ -4,9 +4,10 @@ Units (SI): position in m, time in s.
 
 Saved file format: one point per line, space separated, no header:
 
-    x y _ time id 0
+    x y z _ time id 0
 
-where "_" and "0" are written literally.
+where z is always 0 (a plane in 3D), and "_" and the last "0" are written
+literally.  This is the same schema as the 3D simulation (sim3d) uses.
 """
 
 import re
@@ -31,5 +32,5 @@ def save_trajectory(folder, id, xs, ys, times):
     xs, ys, times = (v.tolist() if hasattr(v, "tolist") else list(v)
                      for v in (xs, ys, times))
     with open(path, "w", encoding="utf-8") as f:
-        f.writelines(f"{x} {y} _ {t} {id} 0\n" for x, y, t in zip(xs, ys, times))
+        f.writelines(f"{x} {y} 0 _ {t} {id} 0\n" for x, y, t in zip(xs, ys, times))
     return path

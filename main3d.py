@@ -11,15 +11,15 @@ from sim3d import Box3d
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the 3D gravity simulation.")
 
-    s = Box3d(positions=[[0, 0, 0],[1, 0, 0]],
-                     masses=[10,0.1],
-                     velocities=[[0, 0, 0],[0, -1, 0]],record=True,record_every=100)
+    s = Box3d(positions=[[0, 0, 0],[20, 0, 0]],
+                     masses=[2e6, 3e2],
+                     velocities=[[0, -9e-8, 0],[0, 0.002, 0]],record=True,record_every=400)
 
 
     print(s)
     print(s, s.describe())
 
-    s.run(199_999, 1)
+    s.run(4_999_999, 1)
 
     print(s, "total momentum:", s.total_momentum())
     print(s, s.describe())

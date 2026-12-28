@@ -2,7 +2,9 @@
 
 Every file in the folder holds lines in the format
 
-    x y _ time id 0
+    x y z _ time id 0
+
+(z is ignored; the older 6-column format "x y _ time id 0" is read too).
 
 All trajectories are replayed together, following the time column, each in
 its own colour.  The data is magnified to fit the window: one factor
@@ -36,13 +38,18 @@ def load_trajectories(folder=DATASET_FOLDER):
         with open(path, encoding="utf-8") as f:
             for line in f:
                 cols = line.split()
-                if len(cols) != 6:
+                if len(cols) == 7:           # x y z _ time id 0
+                    t_col, id_col = 4, 5
+                elif len(cols) == 6:         # older format: x y _ time id 0
+                    t_col, id_col = 3, 4
+                else:
                     continue
                 try:
-                    x, y, t = float(cols[0]), float(cols[1]), float(cols[3])
+                    x, y = float(cols[0]), float(cols[1])
+                    t = float(cols[t_col])
                 except ValueError:
                     continue
-                trajectories.setdefault(cols[4], []).append((t, x, y))
+                trajectories.setdefault(cols[id_col], []).append((t, x, y))
     for points in trajectories.values():
         points.sort()
     return trajectories

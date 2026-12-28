@@ -24,6 +24,19 @@ class TestLoad(unittest.TestCase):
                          {"1": [(0.0, 0.0, 0.0), (1.0, 1.5, -2.0)],
                           "2": [(0.0, 5.0, 5.0)]})
 
+    def test_reads_x_y_z_format_ignoring_z(self):
+        self.write("trajectory_1.txt", "0 0 0.0 _ 0.0 1 0\n1.5 -2 7 _ 1.0 1 0\n")
+        self.assertEqual(load_trajectories(self.folder),
+                         {"1": [(0.0, 0.0, 0.0), (1.0, 1.5, -2.0)]})
+
+    def test_reads_files_saved_by_the_simulation(self):
+        from sim import Box2d
+        box = Box2d([(0, 0), (5, 5)], velocities=[(1, 0), (0, 0)], G=0)
+        box.run(2)
+        box.save_trajectories(self.folder)
+        self.assertEqual(load_trajectories(self.folder)["1"],
+                         [(0.0, 0.0, 0.0), (1.0, 1.0, 0.0), (2.0, 2.0, 0.0)])
+
     def test_points_sorted_by_time(self):
         self.write("t.txt", "2 2 _ 2.0 a 0\n0 0 _ 0.0 a 0\n1 1 _ 1.0 a 0\n")
         times = [t for t, _, _ in load_trajectories(self.folder)["a"]]

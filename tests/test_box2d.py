@@ -103,8 +103,8 @@ class TestTrajectoryRecording(unittest.TestCase):
             self.assertEqual([p.name for p in paths],
                              ["trajectory_1.txt", "trajectory_2.txt"])
             self.assertEqual(paths[0].read_text(encoding="utf-8").splitlines(),
-                             ["0.0 0.0 _ 0.0 1 0",
-                              "1.0 0.0 _ 1.0 1 0"])
+                             ["0.0 0.0 0 _ 0.0 1 0",
+                              "1.0 0.0 0 _ 1.0 1 0"])
 
     def test_record_false_records_nothing(self):
         box = Box2d([(0, 0)], velocities=[(1, 0)], G=0, record=False)
