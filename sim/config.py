@@ -4,9 +4,9 @@ Example (all sections and keys except [[bodies]] position are optional):
 
     [simulation]
     name = "my run"     # free text, ignored (placeholder)
-    G = 6.674e-7        # gravitational constant, m³/(kg·s²)
+    G = 6.674e-7        # gravitational constant
     steps = 99000       # number of steps
-    dt = 1.0            # step length, s
+    dt = 1.0            # step length
 
     [output]
     record = true                    # record trajectories
@@ -14,13 +14,13 @@ Example (all sections and keys except [[bodies]] position are optional):
     folder = "Trajectories_dataset"  # where to save them
 
     [[bodies]]
-    position = [3.0, 4.0]            # m
-    mass = 10.0                      # kg
-    velocity = [-4.16e-4, 3.12e-4]   # m/s
+    position = [3.0, 4.0]
+    mass = 10.0
+    velocity = [-4.16e-4, 3.12e-4]
 
     [[bodies]]
     position = [-3.0, -4.0]
-    vo = 5e-4                        # orbital speed, m/s (see below)
+    vo = 5e-4                        # orbital speed (see below)
 
 A body's start velocity is its "velocity" if given.  Otherwise, if "vo" is
 given, it moves at speed vo along the tangent of the circle around the

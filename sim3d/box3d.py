@@ -1,7 +1,5 @@
 """Box3d: the 3D simulation sandbox, with the whole state held in NumPy arrays.
 
-Units: all quantities are in SI units (m, s, kg, m/s, m/s², J).
-
 Bodies are rows: body i has position pos[i] = (x, y, z), velocity vel[i]
 and mass mass[i].
 """
@@ -29,13 +27,13 @@ def _as_xyz(values, name, n=None):
 
 
 class Box3d:
-    """The 3D simulation sandbox: n bodies in arrays and the elapsed time (s).
+    """The 3D simulation sandbox: n bodies in arrays and the elapsed time.
 
-    positions   n [x, y, z] triples, m
-    masses      n masses, kg, all > 0 (default 1 kg each)
-    velocities  n [x, y, z] triples, m/s (default all at rest)
+    positions   n [x, y, z] triples
+    masses      n masses, all > 0 (default 1 each)
+    velocities  n [x, y, z] triples (default all at rest)
     G           gravitational constant (default the real one; 0 = off)
-    softening   distance (m) that softens very close encounters (default 0)
+    softening   distance that softens very close encounters (default 0)
     record      record all positions at the start and every record_every-th step
     """
 
@@ -91,12 +89,12 @@ class Box3d:
 
     @property
     def recorded_times(self):
-        """Times of the recorded snapshots, s: array of shape (k,)."""
+        """Times of the recorded snapshots: array of shape (k,)."""
         return np.array(self._rec_t)
 
     @property
     def recorded_positions(self):
-        """Recorded positions, m: array of shape (k, n, 3)."""
+        """Recorded positions: array of shape (k, n, 3)."""
         if not self._rec_pos:
             return np.empty((0, len(self), 3))
         return np.stack(self._rec_pos)
@@ -112,7 +110,7 @@ class Box3d:
     # ---------------------------------------------------------- physics ----
 
     def accelerations(self):
-        """Gravitational acceleration of each body, m/s²: array (n, 3)."""
+        """Gravitational acceleration of each body: array (n, 3)."""
         n = len(self)
         acc = np.zeros((n, 3))
         if self.G == 0 or n < 2:
@@ -130,7 +128,7 @@ class Box3d:
         return acc
 
     def step(self, dt=1.0):
-        """Advance by dt seconds with semi-implicit Euler (velocity first)."""
+        """Advance by time dt with semi-implicit Euler (velocity first)."""
         self.vel += self.accelerations() * dt
         self.pos += self.vel * dt
         self.time += dt
@@ -139,27 +137,27 @@ class Box3d:
             self._record()
 
     def run(self, steps, dt=1.0):
-        """Take `steps` steps of dt seconds each."""
+        """Take `steps` steps of length dt."""
         for _ in range(steps):
             self.step(dt)
 
     # ------------------------------------------------------ diagnostics ----
 
     def total_mass(self):
-        """Sum of all masses, kg."""
+        """Sum of all masses."""
         return float(self.mass.sum())
 
     def total_momentum(self):
-        """Sum of all momenta, kg·m/s."""
+        """Sum of all momenta."""
         return Vector3(*(self.mass[:, None] * self.vel).sum(axis=0).tolist())
 
     def angular_momentum(self):
-        """Total angular momentum about the origin, kg·m²/s: sum of m·(r × v)."""
+        """Total angular momentum about the origin: sum of m·(r × v)."""
         return Vector3(*(self.mass[:, None] * np.cross(self.pos, self.vel))
                        .sum(axis=0).tolist())
 
     def center_of_mass(self):
-        """Mass-weighted average position, m."""
+        """Mass-weighted average position."""
         total = self.total_mass()
         if total == 0:
             raise ValueError("Box3d has no bodies")
@@ -167,11 +165,11 @@ class Box3d:
                          / total).tolist())
 
     def kinetic_energy(self):
-        """Sum of kinetic energies, J."""
+        """Sum of kinetic energies."""
         return float(0.5 * (self.mass * (self.vel * self.vel).sum(axis=1)).sum())
 
     def potential_energy(self):
-        """Mutual gravitational potential energy, J: -G·m1·m2 / r per pair."""
+        """Mutual gravitational potential energy: -G·m1·m2 / r per pair."""
         energy = 0.0
         if self.G:
             eps2 = self.softening ** 2
@@ -184,5 +182,5 @@ class Box3d:
         return energy
 
     def total_energy(self):
-        """Kinetic + potential energy, J.  Should stay nearly constant."""
+        """Kinetic + potential energy.  Should stay nearly constant."""
         return self.kinetic_energy() + self.potential_energy()

@@ -159,7 +159,7 @@ class TestBox2dWithoutGravity(unittest.TestCase):
         self.assertEqual(self.box.time, 1.5)
         self.assertEqual(xy(self.box.pos), [(1.5, 0), (8.5, 1.5)])
 
-    def test_default_step_is_one_second(self):
+    def test_default_step_is_one(self):
         self.box.step()
         self.assertEqual(self.box.time, 1)
         self.assertEqual(xy(self.box.pos)[0], (1, 0))
@@ -252,8 +252,8 @@ class TestMutualGravity(unittest.TestCase):
         self.assertTrue(math.isfinite(box.potential_energy()))
 
     def test_circular_orbit(self):
-        M, r = 1e12, 10.0                        # kg, m  (G*M = 66.74 m³/s²)
-        v = math.sqrt(G * M / r)                 # circular orbit speed, m/s
+        M, r = 1e12, 10.0                        # G*M = 66.74
+        v = math.sqrt(G * M / r)                 # circular orbit speed
         period = 2 * math.pi * r / v             # s
         orbit = Box2d([(0, 0), (r, 0)], masses=[M, 1],
                       velocities=[(0, 0), (0, v)], record=False)

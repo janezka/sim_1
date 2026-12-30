@@ -1,15 +1,5 @@
 """Box2d: the 2D simulation sandbox, with the whole state held in NumPy arrays.
 
-Units: all quantities are in SI units.
-
-    distance, position   m       (metre)
-    time, dt             s       (second)
-    mass                 kg      (kilogram)
-    velocity             m/s
-    momentum             kg·m/s
-    energy               J       (joule = kg·m²/s²)
-    acceleration         m/s²
-
 Bodies are rows: body i has position pos[i], velocity vel[i] and mass mass[i].
 """
 
@@ -37,20 +27,20 @@ def _as_xy(values, name, n=None):
 
 
 class Box2d:
-    """The simulation sandbox: n bodies in arrays and the elapsed time (s).
+    """The simulation sandbox: n bodies in arrays and the elapsed time.
 
-    positions   n [x, y] pairs, m
-    masses      n masses, kg, all > 0 (default 1 kg each)
-    velocities  n [x, y] pairs, m/s (default all at rest)
+    positions   n [x, y] pairs
+    masses      n masses, all > 0 (default 1 each)
+    velocities  n [x, y] pairs (default all at rest)
 
     Gravity comes from two sources, which can be used together:
 
     G          mutual Newtonian attraction between every pair of bodies,
                F = G·m1·m2 / r².  Defaults to the real constant; 0 turns it off.
-    field      a uniform gravitational field [x, y] (m/s²) acting on every
+    field      a uniform gravitational field [x, y] acting on every
                body, e.g. (0, -STANDARD_GRAVITY) near Earth's surface.
                Defaults to no field.
-    softening  a small distance (m) added to r so that two bodies passing
+    softening  a small distance added to r so that two bodies passing
                very close do not get an almost infinite kick.  Default 0.
 
     record     if True (default), all positions are recorded at the start
@@ -132,12 +122,12 @@ class Box2d:
 
     @property
     def recorded_times(self):
-        """Times of the recorded snapshots, s: array of shape (k,)."""
+        """Times of the recorded snapshots: array of shape (k,)."""
         return self._rec_t[:self._rec_len]
 
     @property
     def recorded_positions(self):
-        """Recorded positions, m: array of shape (k, n, 2)."""
+        """Recorded positions: array of shape (k, n, 2)."""
         return self._rec_pos[:self._rec_len]
 
     def save_trajectories(self, folder=DATASET_FOLDER):
@@ -154,7 +144,7 @@ class Box2d:
     # ---------------------------------------------------------- physics ----
 
     def accelerations(self):
-        """Gravitational acceleration of each body, m/s²: array (n, 2)."""
+        """Gravitational acceleration of each body: array (n, 2)."""
         n = len(self)
         acc = np.empty((n, 2))
         acc[:] = self.field
@@ -195,7 +185,7 @@ class Box2d:
         return bufs
 
     def step(self, dt=1.0):
-        """Advance the simulation by dt seconds (default 1 s).
+        """Advance the simulation by time dt (default 1).
 
         Uses semi-implicit Euler: first gravity updates every velocity,
         then every body moves with its new velocity.  This keeps orbits
@@ -211,7 +201,7 @@ class Box2d:
             self._record()
 
     def run(self, steps, dt=1.0):
-        """Take `steps` steps of dt seconds each."""
+        """Take `steps` steps of length dt."""
         if self.record:
             first = self.step_count + 1
             last = self.step_count + steps
@@ -223,15 +213,15 @@ class Box2d:
     # ------------------------------------------------------ diagnostics ----
 
     def total_mass(self):
-        """Sum of all masses, kg."""
+        """Sum of all masses."""
         return float(self.mass.sum())
 
     def total_momentum(self):
-        """Sum of all momenta, kg·m/s."""
+        """Sum of all momenta."""
         return Vector(*(self.mass[:, None] * self.vel).sum(axis=0).tolist())
 
     def center_of_mass(self):
-        """Mass-weighted average position, m."""
+        """Mass-weighted average position."""
         total = self.total_mass()
         if total == 0:
             raise ValueError("Box2d has no bodies")
@@ -239,11 +229,11 @@ class Box2d:
                         / total).tolist())
 
     def kinetic_energy(self):
-        """Sum of kinetic energies, J."""
+        """Sum of kinetic energies."""
         return float(0.5 * (self.mass * (self.vel * self.vel).sum(axis=1)).sum())
 
     def potential_energy(self):
-        """Gravitational potential energy of the system, J.
+        """Gravitational potential energy of the system.
 
         Mutual part: -G·m1·m2 / r for every pair.
         Field part:  -m·(field · position) for every body (zero at the origin).
@@ -259,5 +249,5 @@ class Box2d:
         return energy
 
     def total_energy(self):
-        """Kinetic + potential energy, J.  Should stay nearly constant."""
+        """Kinetic + potential energy.  Should stay nearly constant."""
         return self.kinetic_energy() + self.potential_energy()

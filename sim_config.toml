@@ -1,55 +1,19 @@
 # Simulation configuration: initial state and conditions.
-# Units are SI: m, kg, s.  Read by main.py (python main.py [config]).
+# Read by main.py (python main.py [config]).
 
 [simulation]
-name = "sim_config_3d.toml"
-G = 9e-10                   # 6.674e-11 # gravitational constant, m³/(kg·s²)
-#G = 1e-7          # gravitational constant, m³/(kg·s²) (real G = 6.674e-11)
-steps = 99_000         # number of steps
-dt = 1.0              # step length, s
+name = "sim_config.toml"
+G = 1
+steps = 99_900   # number of steps
+dt = 1.0              # step length
 
 [output]
-record = true                            # record trajectories while simulating
+record = true                  # record trajectories while simulating
 record_every = 100        # record after every Nth step only (1 = every step)
-folder = "Trm_dataset_4"  # folder for the saved trajectory files
+folder = "data"  # folder for the saved trajectory files
 
 
 [[bodies]]
-position = [1e4, 1e4]               # m
-mass = 1e7                                             # kg
-vo = 1.2e-3  # m/s
-
-[[bodies]]
-position = [-1e4, -1e4]
-mass = 1e7
-vo = 1.2e-3
-
-[[bodies]]
-position = [1e4, 0.0]
-mass = 1e7
-vo = 1.2e-3
-
-[[bodies]]
-position = [0.0, 1e4]
-mass = 1e7
-vo = 1.2e-3
-
-[[bodies]]
-position = [-1e4, 0.0]
-mass = 1e7
-vo = 1.2e-3
-
-[[bodies]]
-position = [0.0, -1e4]
-mass = 1e7
-vo = 1.2e-3
-
-[[bodies]]
-position = [1e4, -1e4]              # m
-mass = 1e7                                             # kg
-vo = 1.2e-3  # m/s
-
-[[bodies]]
-position = [-1e4, 1e4]
-mass = 1e7
-vo = 1.2e-3
+position = [1, 1]
+mass = 1
+vo = 1
