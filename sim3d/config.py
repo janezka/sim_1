@@ -4,9 +4,9 @@ Same layout as the 2D configuration (sim.config), with [x, y, z] vectors:
 
     [simulation]
     name = "my run"     # free text, ignored (placeholder)
-    G = 6.674e-11       # gravitational constant, m³/(kg·s²)
+    G = 6.674e-11       # gravitational constant
     steps = 100000      # number of steps
-    dt = 1.0            # step length, s
+    dt = 1.0            # step length
 
     [output]
     record = true                       # record trajectories
@@ -14,9 +14,9 @@ Same layout as the 2D configuration (sim.config), with [x, y, z] vectors:
     folder = "Trajectories_dataset_3d"  # where to save them
 
     [[bodies]]
-    position = [20.0, 0.0, 0.0]         # m
-    mass = 300.0                        # kg
-    velocity = [0.0, 0.002, 0.0]        # m/s
+    position = [20.0, 0.0, 0.0]
+    mass = 300.0
+    velocity = [0.0, 0.002, 0.0]
 
 A body without "velocity" starts at rest ("vo" is 2D only).  Unknown
 sections or keys are reported as errors, so typos do not go unnoticed.

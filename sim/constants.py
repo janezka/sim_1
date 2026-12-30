@@ -1,4 +1,4 @@
-"""Physical constants (SI units)."""
+"""Physical constants."""
 
-G = 6.674e-11                # gravitational constant, N·m²/kg² (m³/(kg·s²))
-STANDARD_GRAVITY = 9.80665   # Earth's surface gravity, m/s²
+G = 6.674e-11                # gravitational constant
+STANDARD_GRAVITY = 9.80665   # Earth's surface gravity

@@ -7,12 +7,12 @@ Every file in the folder holds lines in the format
 (z is ignored; the older 6-column format "x y _ time id 0" is read too).
 
 All trajectories are replayed together, following the time column, each in
-its own colour.  The data is magnified to fit the window: one factor
-(pixels per metre) is used for both x and y, so shapes are not distorted.
+its own colour.  The data is magnified to fit the window: one factor is
+used for both x and y, so shapes are not distorted.
 
 Usage:
     python draw_trajectories.py [folder] [--width W] [--height H]
-                                [--scale PX_PER_M] [--frames N]
+                                [--scale FACTOR] [--frames N]
 """
 
 import argparse
@@ -21,7 +21,7 @@ import math
 import turtle
 from pathlib import Path
 
-DATASET_FOLDER = "3d_dataset_4"
+DATASET_FOLDER = "data"
 
 
 # ---------------------------------------------------------------- data ----
@@ -67,7 +67,7 @@ def bounding_box(trajectories):
 # ------------------------------------------------------------- scaling ----
 
 def magnify_factor(box, width, height, margin=0.05):
-    """Pixels per metre so that box fits the window, leaving a margin.
+    """Magnify factor so that box fits the window, leaving a margin.
 
     margin is the fraction of the window kept free on each side.
     The same factor applies to x and y.  A box with no extent in one
@@ -86,7 +86,7 @@ def magnify_factor(box, width, height, margin=0.05):
 
 
 def to_screen(x, y, box, scale):
-    """Map data (x, y) in metres to turtle coordinates in pixels.
+    """Map data (x, y) to turtle coordinates in pixels.
 
     The centre of box goes to the centre of the window, (0, 0).
     """
@@ -115,7 +115,7 @@ def replay_order(trajectories):
 def draw(trajectories, width=800, height=800, scale=None, frames=500):
     """Open a turtle window and replay all trajectories together.
 
-    scale   pixels per metre; None means fit the data to the window.
+    scale   magnify factor; None means fit the data to the window.
     frames  about how many times the screen is refreshed during the
             replay: fewer is faster, more is smoother.
     """
@@ -126,7 +126,7 @@ def draw(trajectories, width=800, height=800, scale=None, frames=500):
 
     screen = turtle.Screen()
     screen.setup(width, height)
-    screen.title(f"Trajectories  ({scale:.6g} px per m)")
+    screen.title(f"Trajectories  (scale {scale:.6g})")
     screen.colormode(1.0)
     screen.tracer(0)                       # draw off-screen, refresh manually
 
@@ -165,7 +165,7 @@ def main(argv=None):
     parser.add_argument("--width", type=int, default=1800, help="window width, px")
     parser.add_argument("--height", type=int, default=1200, help="window height, px")
     parser.add_argument("--scale", type=float, default=None,
-                        help="magnify factor in px per m (default: fit to window)")
+                        help="magnify factor (default: fit to window)")
     parser.add_argument("--frames", type=int, default=500,
                         help="screen refreshes during the replay (default 500)")
     args = parser.parse_args(argv)

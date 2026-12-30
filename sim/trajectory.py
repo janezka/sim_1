@@ -1,7 +1,5 @@
 """Saving trajectories: one text file per body.
 
-Units (SI): position in m, time in s.
-
 Saved file format: one point per line, space separated, no header:
 
     x y z _ time id 0
