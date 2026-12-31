@@ -10,39 +10,39 @@ dt = 1.0                        # step length, s
 [output]
 record = true                        # record trajectories while simulating
 record_every = 1000                   # record after every Nth step only
-folder = "3d_dataset_4"   # folder for the saved trajectory files
+folder = "3d_dataset_5"   # folder for the saved trajectory files
 
 ####
 
 [[bodies]]
-position = [10000.0, 10000.0, 0.0]
-velocity = [-0.000848528137423857, 0.000848528137423857, 0.0]
+position = [0.0, 10000.0, 10000.0]
+velocity = [0.0, -0.000848528137423857, 0.000848528137423857]
 mass=10000000.0
 [[bodies]]
-position = [-10000.0, -10000.0, 0.0]
-velocity = [0.000848528137423857, -0.000848528137423857, 0.0]
+position = [0.0, -10000.0, -10000.0]
+velocity = [0.0, 0.000848528137423857, -0.000848528137423857]
 mass=10000000.0
 [[bodies]]
-position = [10000.0, 0.0, 0.0]
-velocity = [-0.0, 0.0012, 0.0]
+position = [0.0, 14142.13562, 0.0]
+velocity = [0.0, -0.0, 0.0012]
 mass=10000000.0
 [[bodies]]
-position = [0.0, 10000.0, 0.0]
-velocity = [-0.0012, 0.0, 0.0]
+position = [0.0, 0.0, 14142.13562]
+velocity = [0.0, -0.0012, 0.0]
 mass=10000000.0
 [[bodies]]
-position = [-10000.0, 0.0, 0.0]
-velocity = [-0.0, -0.0012, 0.0]
+position = [0.0, -14142.13562, 0.0]
+velocity = [0.0, -0.0, -0.0012]
 mass=10000000.0
 [[bodies]]
-position = [0.0, -10000.0, 0.0]
-velocity = [0.0012, 0.0, 0.0]
+position = [0.0, 0.0, -14142.13562]
+velocity = [0.0, 0.0012, 0.0]
 mass=10000000.0
 [[bodies]]
-position = [10000.0, -10000.0, 0.0]
-velocity = [0.000848528137423857, 0.000848528137423857, 0.0]
+position = [0.0, 10000.0, -10000.0]
+velocity = [0.0, 0.000848528137423857, 0.000848528137423857]
 mass=10000000.0
 [[bodies]]
-position = [-10000.0, 10000.0, 0.0]
-velocity = [-0.000848528137423857, -0.000848528137423857, 0.0]
+position = [0.0, -10000.0, 10000.0]
+velocity = [0.0, -0.000848528137423857, -0.000848528137423857]
 mass=10000000.0

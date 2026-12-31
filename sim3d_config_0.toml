@@ -1,0 +1,23 @@
+# 3D simulation configuration: initial state and conditions.
+# Read by main3d.py (python main3d.py [config]).
+
+[simulation]
+name = "sim3d_config_0.toml"
+G = 1                   # gravitational constant
+steps =9_799_000     # number of steps
+dt = 1.0                # step length
+
+[output]
+record = true                        # record trajectories while simulating
+record_every = 1000              # record after every Nth step only
+folder = "data1_2"   # folder for the saved trajectory files
+
+[[bodies]]
+position = [ 0.0, 0.0,0.02]
+mass = 1000.0
+velocity = [0 , 0,0.4]
+
+[[bodies]]
+position = [ -10000.0, -10000.0,0.0]
+mass = 0.1
+velocity = [  2.0e-1, -2.0e-1,0.4]
